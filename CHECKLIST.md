@@ -1,6 +1,6 @@
 # fs-operator-theme: open cards
 
-1. [ ] Pin `fs-core-operator` by the index when it is released (today by sha in `.fs/ci-patch.toml`; the repo is named `fs-operator` until C9 renames it).
+1. [ ] Pin `fs-core-operator` by the index when it is released (today by sha in `.fs/ci-patch.toml`; the repo is `fs-core-operator`).
 2. [ ] Device over person: until the settings stack resolves device over person (the `place` card at the settings module) the operator sees the person value only, with no merge of its own (ruling 13249 M1).
 3. [ ] The engines (`fs-engine-blinc`, `fs-engine-tui`) call this operator instead of `read_theme_css` of `fs-core-engine-theme`; the theme-reading half of that crate is then DELETED in the same wave (it keeps only `read_engine_profile`). Today both exist on unlanded heads.
 4. [ ] Part rules with real selectors (descendants, pseudo-classes): not built; revisit as a wrapped, unchanged dependency behind this crate only if a later cut asks for them (ruling 13096).

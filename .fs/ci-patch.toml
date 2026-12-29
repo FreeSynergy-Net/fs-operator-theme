@@ -1,8 +1,5 @@
 # The neighbour crates that are not in the index yet, by the exact sha of the owner's pushed commit (patch-by-sha CI; removed when indexed).
-[registries.freesynergy]
-index = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"
-
 [patch.freesynergy]
-fs-core-engine = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "85c464fdce0d79954b7badc187b1adde4f5cd1f0" }
+fs-core-engine = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "77420e8468e345b126a42e16eb94a160770786fc" }
 fs-object-stylesheet = { git = "https://github.com/FreeSynergy-Net/fs-object-stylesheet", rev = "a8e2fab3fa539db0d60d837e8278783588c4d5f6" }
 fs-core-operator = { git = "https://github.com/FreeSynergy-Net/fs-operator", rev = "cdcf3a5237b90ef49b57123150417cbf7d5a77a7" }

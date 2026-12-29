@@ -20,11 +20,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@457593e120632ee6d39c6f4e2092546d6516b4e0
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@79ab8a68ece88b4f53da77c83ddd03535c38e478
         with:
           cache-key: semver
       - name: semver fs-operator-theme
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@457593e120632ee6d39c6f4e2092546d6516b4e0
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@79ab8a68ece88b4f53da77c83ddd03535c38e478
         with:
           package: fs-operator-theme
           version: "0.1.0"

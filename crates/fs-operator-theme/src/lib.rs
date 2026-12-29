@@ -12,6 +12,7 @@
 #![warn(clippy::pedantic)]
 
 mod layers;
+mod merge;
 mod operate;
 mod output;
 mod values;

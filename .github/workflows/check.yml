@@ -1,0 +1,18 @@
+# Runs fmt, clippy (pedantic), tests and the coding rules on every push.
+name: check
+on:
+  push:
+    branches-ignore: [main]
+    tags: ['**']   # the check run of a tag is what the release waits for
+    # a landing runs no CI on main: the green runs of the same sha on its branch count
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@457593e120632ee6d39c6f4e2092546d6516b4e0
+    # with:
+    #   working-directory: "."
+    #   apt-packages: "libssl-dev"

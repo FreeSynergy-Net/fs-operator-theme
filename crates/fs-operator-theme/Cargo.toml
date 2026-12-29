@@ -1,0 +1,16 @@
+[package]
+name = "fs-operator-theme"
+description = "FreeSynergy: the theme operator: a stylesheet object, an engine profile and the 3d settings layers in; the tokens, the scene tokens, the part rules of the subset and the left-out list out"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+keywords = ["theme", "css", "operator"]
+categories = ["data-structures"]
+
+[dependencies]
+fs-core-engine-contract = { version = "0.1.0", registry = "freesynergy" }
+fs-object-stylesheet = { version = "0.1.0", registry = "freesynergy" }

@@ -70,8 +70,9 @@ fn a_bad_setting_is_skipped_with_its_key_and_the_theme_value_stays() {
     assert_eq!(
         skipped,
         [
-            ("camera-fov", SceneCode::TokenValueBad),
+            // the order of the scene token table
             ("light-pitch", SceneCode::TokenValueBad),
+            ("camera-fov", SceneCode::TokenValueBad),
         ]
     );
 }

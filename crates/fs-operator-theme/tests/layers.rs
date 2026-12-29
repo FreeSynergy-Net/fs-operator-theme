@@ -102,7 +102,7 @@ fn an_engine_without_3d_scene_never_gets_the_scene_set() {
         .operate("night", &sheet, &layers)
         .expect("a theme");
     assert_eq!(out.scene.iter().count(), 0);
-    assert!(out.skipped.is_empty());
+    assert_eq!(out.skipped.len(), 0);
 }
 
 #[test]
@@ -130,7 +130,7 @@ fn a_scene_part_rule_is_left_out_not_a_ui_part_rule() {
     let out = operator(true)
         .operate("night", &sheet, &Layers::default())
         .expect("a theme");
-    assert!(out.rules.is_empty());
+    assert_eq!(out.rules.len(), 0);
     assert_eq!(out.left_out.len(), 1);
     assert_eq!(out.left_out[0].why, LeftOutWhy::SelectorNotInSubset);
 }

@@ -6,3 +6,5 @@
 4. [ ] Part rules with real selectors (descendants, pseudo-classes): not built; revisit as a wrapped, unchanged dependency behind this crate only if a later cut asks for them (ruling 13096).
 5. [ ] `.fs-scene-<part>` rules (scene parts in the part-rule subset): not built.
 6. [ ] A person-set or device-set 3d value skipped here gives one partial notice that names the key: the notice kind `engine-limited` is C2's; wire it when it exists.
+7. [ ] `Outcome::no(by, code)` carries only a code word: the parameters of a refusal (`look` and `token` of `look-unsupported`) are lost. Carry them as message arguments when `Refusal` of `fs-core-operator` takes parameters (card at its owner, ruling 13267 K1).
+

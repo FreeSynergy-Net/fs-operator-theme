@@ -154,15 +154,16 @@ fn a_missing_required_token_refuses_the_look_and_an_unknown_token_refuses_the_th
 }
 
 #[test]
-fn a_token_given_twice_in_the_theme_is_a_duplicate() {
+fn a_scene_token_given_twice_in_the_theme_is_skipped_and_named() {
     let rules = vec![root(&[
         ("background", "#000000"),
         ("background", "#ffffff"),
     ])];
-    let refused = operator(true)
+    let out = operator(true)
         .operate("night", &sheet(rules), &Layers::default())
-        .expect_err("twice");
-    assert_eq!(refused.code(), SceneCode::TokenDuplicate);
+        .expect("a bad scene value does not refuse the look");
+    assert_eq!(out.skipped.len(), 1);
+    assert_eq!(out.skipped[0].code, SceneCode::TokenDuplicate);
 }
 
 #[test]
@@ -246,4 +247,34 @@ fn an_engine_without_3d_scene_never_gets_the_scene_set() {
         .expect("a theme");
     assert_eq!(out.scene.iter().count(), 0);
     assert!(out.skipped.is_empty());
+}
+
+#[test]
+fn a_bad_scene_value_of_the_theme_never_refuses_the_ui_look_on_any_engine() {
+    let rules = vec![root(&[("camera-fov", "wide"), ("sparkle", "1")])];
+    for three_d in [false, true] {
+        let out = operator(three_d)
+            .operate("night", &sheet(rules.clone()), &Layers::default())
+            .expect("the UI look stands");
+        assert_eq!(out.tokens.missing().len(), 0);
+        assert_eq!(out.skipped.len(), if three_d { 2 } else { 0 });
+        assert_eq!(out.scene.iter().count(), 0);
+    }
+}
+
+#[test]
+fn a_scene_part_rule_is_left_out_not_a_ui_part_rule() {
+    let sheet = sheet(vec![
+        root(&[]),
+        style(
+            ".fs-scene-ground",
+            vec![declaration("color", "#000000", false)],
+        ),
+    ]);
+    let out = operator(true)
+        .operate("night", &sheet, &Layers::default())
+        .expect("a theme");
+    assert!(out.rules.is_empty());
+    assert_eq!(out.left_out.len(), 1);
+    assert_eq!(out.left_out[0].why, LeftOutWhy::SelectorNotInSubset);
 }

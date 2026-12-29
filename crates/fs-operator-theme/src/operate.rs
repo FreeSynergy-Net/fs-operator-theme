@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 
 use fs_core_engine_contract::{
-    Capability, EngineProfile, SceneRefusal, SceneToken, SceneTokenSet, Shown, TokenSet,
+    Capability, EngineProfile, SceneCode, SceneRefusal, SceneToken, SceneTokenSet, Shown, TokenSet,
 };
 use fs_object_stylesheet::{AtRule, Declaration, Rule, Selector, Stylesheet};
 
@@ -38,9 +38,9 @@ impl ThemeOperator {
     /// Operates: reads the sheet of the theme `look` and merges the `layers` over its scene tokens.
     ///
     /// # Errors
-    /// `token-unknown` for a `--fs-` property that is no token, `token-duplicate` for one given twice, `token-value-bad` for a value of the
-    /// theme not of its kind or outside its range (the theme is refused whole), `look-unsupported` (with `look` and `token`) when a token the
-    /// engine profile requires is missing. A bad value of a layer is no error: it is skipped and listed in `skipped`.
+    /// `token-unknown` for a `--fs-` property that is no token, `token-duplicate` for a UI token given twice, `token-value-bad` for a UI value of the
+    /// theme not of its kind (the theme is refused whole), `look-unsupported` (with `look` and `token`) when a token the
+    /// engine profile requires is missing. A bad scene value (of the theme or of a layer) is no error: it is skipped and listed in `skipped`.
     pub fn operate(
         &self,
         look: &str,
@@ -59,12 +59,11 @@ impl ThemeOperator {
         }
         let tokens = TokenSet::from_pairs(read.ui.iter().map(|(w, v)| (w.as_str(), v.as_str())))?;
         self.profile.check_theme(look, &tokens)?;
-        let theme_scene =
-            SceneTokenSet::from_pairs(read.scene.iter().map(|(w, v)| (w.as_str(), v.as_str())))?;
         let (scene, skipped) =
             if matches!(self.profile.resolve(Capability::ThreeDScene), Shown::As(_)) {
-                merge_scene(&theme_scene, layers)?
+                merge_scene(&read.scene, layers)?
             } else {
+                // an engine without `3d-scene` never looks at a scene value: a bad one cannot refuse its UI look
                 (SceneTokenSet::default(), Vec::new())
             };
         Ok(ThemeOutput {
@@ -77,22 +76,29 @@ impl ThemeOperator {
     }
 }
 
-/// The scene tokens of the theme with the person's and then the device's values over them; a value that the one reader refuses is skipped.
+/// The scene tokens of the theme with the person's and then the device's values over them. Every value is checked one by one by the one
+/// reader; a value it refuses (a bad value, an unknown word, a word the theme gives twice) is skipped and named, the lower value stays.
 fn merge_scene(
-    theme: &SceneTokenSet,
+    theme: &[(String, String)],
     layers: &Layers,
 ) -> Result<(SceneTokenSet, Vec<Skipped>), SceneRefusal> {
-    let mut texts: BTreeMap<SceneToken, String> = theme
-        .iter()
-        .map(|(token, value)| (token, value.text()))
-        .collect();
+    let mut texts: BTreeMap<SceneToken, String> = BTreeMap::new();
     let mut skipped = Vec::new();
-    for (word, text) in layers.person.iter().chain(layers.device.iter()) {
-        match SceneTokenSet::from_pairs([(word, text)]) {
-            Ok(_) => {
-                if let Ok(token) = SceneToken::parse(word) {
-                    texts.insert(token, text.to_owned());
-                }
+    let from_theme = theme.iter().map(|(w, t)| (w.as_str(), t.as_str(), true));
+    let from_layers = layers
+        .person
+        .iter()
+        .chain(layers.device.iter())
+        .map(|(w, t)| (w, t, false));
+    for (word, text, in_theme) in from_theme.chain(from_layers) {
+        let taken = SceneTokenSet::from_pairs([(word, text)]).and_then(|_| SceneToken::parse(word));
+        match taken {
+            Ok(token) if in_theme && texts.contains_key(&token) => skipped.push(Skipped {
+                word: word.to_owned(),
+                code: SceneCode::TokenDuplicate,
+            }),
+            Ok(token) => {
+                texts.insert(token, text.to_owned());
             }
             Err(refusal) => skipped.push(Skipped {
                 word: word.to_owned(),
@@ -183,6 +189,10 @@ impl Read {
 fn part_class(selector: &Selector) -> Option<String> {
     let class = selector.single_class()?;
     let rest = class.strip_prefix("fs-")?;
+    if rest.starts_with("scene-") {
+        // a scene part rule has no subset yet: it is listed as left out, never taken as a UI part
+        return None;
+    }
     let kebab = |s: &str| {
         !s.is_empty()
             && s.split('-').all(|w| {

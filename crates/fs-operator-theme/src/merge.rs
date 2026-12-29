@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 
 use fs_core_engine::{SceneCode, SceneRefusal, SceneToken, SceneTokenSet};
-use fs_core_operator::{OperatorSettings, Reading, Record, SettingValue};
+use fs_core_operators::{OperatorSettings, Reading, Record, SettingValue};
 
 use crate::output::Skipped;
 

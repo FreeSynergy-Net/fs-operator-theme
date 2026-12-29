@@ -5,7 +5,7 @@
 //! Written with AI help (Claude Sonnet 5.5).
 
 use fs_core_engine::{SceneCode, SceneTokenSet, TokenSet};
-use fs_core_operator::Record;
+use fs_core_operators::Record;
 
 /// One rule of the defined subset: a part class and its declarations in the order written.
 #[derive(Clone, Debug, PartialEq, Eq)]

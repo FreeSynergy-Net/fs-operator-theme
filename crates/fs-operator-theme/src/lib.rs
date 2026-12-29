@@ -3,7 +3,7 @@
 //! part rules of the defined subset and the list of what it left out. It is the ONE place where the 3d values merge (theme `:root` under the
 //! one resolved value of each 3d setting; an empty value is unset); an engine never reads settings and never parses CSS.
 //!
-//! Pattern: Operator (the base trait of `fs-core-operator`) + Report (left-out and skipped lists).
+//! Pattern: Operator (the base trait of `fs-core-operators`) + Report (left-out and skipped lists).
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 

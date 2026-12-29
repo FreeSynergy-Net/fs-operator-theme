@@ -8,7 +8,7 @@ mod common;
 
 use common::{Settings, decide, declaration, operator, root, sheet, style, yes};
 use fs_core_engine::{PostEffect, SceneCode, SceneToken, TokenValue};
-use fs_core_operator::{OperatorSettings, SettingValue};
+use fs_core_operators::{OperatorSettings, SettingValue};
 use fs_operator_theme::{LeftOutWhy, SCENE_KEY_PREFIX};
 
 #[test]

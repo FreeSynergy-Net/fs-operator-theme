@@ -9,7 +9,7 @@ use fs_core_engine::{EngineProfile, Token, TokenKind};
 use fs_object_stylesheet::{Declaration, Limits, Property, Rule, Selector, Stylesheet};
 use std::collections::BTreeMap;
 
-use fs_core_operator::{Operator, OperatorSettings, Outcome, SettingValue};
+use fs_core_operators::{Operator, OperatorSettings, Outcome, SettingValue};
 use fs_operator_theme::{SCENE_KEY_PREFIX, ThemeInput, ThemeOperator, ThemeOutput};
 
 pub fn declaration(property: &str, value: &str, important: bool) -> Declaration {

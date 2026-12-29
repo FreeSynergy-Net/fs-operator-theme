@@ -3,15 +3,13 @@
 //! under the one resolved value of each setting (the settings stack resolves person and device; an empty value is unset and the stylesheet
 //! value stays); an engine never reads settings.
 //!
-//! Pattern: Operator (`fs-core-operator`; pure: the same input and the same settings give the same output) + Report (left-out and skipped lists, no guessing, no fallback colour).
+//! Pattern: Operator (`fs-core-operators`; pure: the same input and the same settings give the same output) + Report (left-out and skipped lists, no guessing, no fallback colour).
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
 use fs_core_code::message_key;
-use fs_core_engine::{
-    Capability, EngineProfile, SceneRefusal, SceneTokenSet, Shown, TokenSet,
-};
-use fs_core_operator::{Operator, OperatorSettings, Outcome, Record};
+use fs_core_engine::{Capability, EngineProfile, SceneRefusal, SceneTokenSet, Shown, TokenSet};
+use fs_core_operators::{Operator, OperatorSettings, Outcome, Record};
 use fs_object_stylesheet::{AtRule, Declaration, Rule, Selector, Stylesheet};
 
 use crate::merge::{Merged, merge_scene};

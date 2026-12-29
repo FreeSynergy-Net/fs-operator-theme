@@ -8,7 +8,7 @@
 //! Written with AI help (Claude Sonnet 5.5).
 
 use fs_core_code::message_key;
-use fs_core_engine_contract::{
+use fs_core_engine::{
     Capability, EngineProfile, SceneRefusal, SceneTokenSet, Shown, TokenSet,
 };
 use fs_core_operator::{Operator, OperatorSettings, Outcome, Record};

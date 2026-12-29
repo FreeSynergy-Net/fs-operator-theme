@@ -4,7 +4,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_engine_contract::{Token as ThemeToken, TokenKind};
+use fs_core_engine::{Token as ThemeToken, TokenKind};
 
 /// What one word of a value is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

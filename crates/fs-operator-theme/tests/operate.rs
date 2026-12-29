@@ -6,7 +6,7 @@
 mod common;
 
 use common::{Settings, decide, declaration, key, no_code, operator, root, sheet, style, yes};
-use fs_core_engine_contract::{SceneCode, Token, TokenKind};
+use fs_core_engine::{SceneCode, Token, TokenKind};
 use fs_object_stylesheet::{AtBody, AtKind, AtRule, Declaration, Limits, Rule};
 use fs_operator_theme::LeftOutWhy;
 

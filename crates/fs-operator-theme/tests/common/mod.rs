@@ -5,7 +5,7 @@
     reason = "every test file takes its own part of the helpers"
 )]
 
-use fs_core_engine_contract::{EngineProfile, Token, TokenKind};
+use fs_core_engine::{EngineProfile, Token, TokenKind};
 use fs_object_stylesheet::{Declaration, Limits, Property, Rule, Selector, Stylesheet};
 use std::collections::BTreeMap;
 
@@ -120,6 +120,6 @@ pub fn no_code(outcome: &Outcome<ThemeOutput>) -> String {
 }
 
 /// The key of the words of a scene refusal (what a no carries).
-pub fn key(code: fs_core_engine_contract::SceneCode) -> String {
+pub fn key(code: fs_core_engine::SceneCode) -> String {
     fs_core_code::message_key(code)
 }

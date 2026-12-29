@@ -1,18 +1,20 @@
-//! The theme operator: a stylesheet object, an engine profile and the 3d layers in; the tokens, the scene tokens, the part rules of the
-//! subset and the left-out list out. It is the ONE place where the layers merge: the theme CSS `:root`, then the person's 3d values, then the
-//! device's; an unset key falls through; an engine never reads settings.
+//! The theme operator: a stylesheet object and the 3d settings in; the tokens, the scene tokens, the part rules of the subset, the left-out
+//! list, the skipped list and the record of the settings it read out. It is the ONE place where the 3d values merge: the theme's `:root`
+//! under the one resolved value of each setting (the settings stack resolves person and device; an empty value is unset and the stylesheet
+//! value stays); an engine never reads settings.
 //!
-//! Pattern: Operator (pure: the same input gives the same output) + Report (left-out and skipped lists, no guessing, no fallback colour).
+//! Pattern: Operator (`fs-core-operator`; pure: the same input and the same settings give the same output) + Report (left-out and skipped lists, no guessing, no fallback colour).
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
+use fs_core_code::message_key;
 use fs_core_engine_contract::{
     Capability, EngineProfile, SceneRefusal, SceneTokenSet, Shown, TokenSet,
 };
+use fs_core_operator::{Operator, OperatorSettings, Outcome, Record};
 use fs_object_stylesheet::{AtRule, Declaration, Rule, Selector, Stylesheet};
 
-use crate::layers::Layers;
-use crate::merge::merge_scene;
+use crate::merge::{Merged, merge_scene};
 use crate::output::{LeftOut, LeftOutWhy, PartRule, ThemeOutput};
 use crate::values::{allowed_kinds, value_in_subset};
 
@@ -21,31 +23,41 @@ const TOKEN_PREFIX: &str = "--fs-";
 /// The prefix of a scene token custom property (the look of a 3D scene).
 const SCENE_PREFIX: &str = "--fs-scene-";
 
-/// The theme operator of one engine.
-#[derive(Clone, Debug)]
-pub struct ThemeOperator {
-    profile: EngineProfile,
+/// What the theme operator judges: the name of the look and its stylesheet object.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ThemeInput {
+    look: String,
+    sheet: Stylesheet,
 }
 
-impl ThemeOperator {
-    /// The operator for the engine with `profile`.
+impl ThemeInput {
+    /// The input for the look `look` with its stylesheet.
     #[must_use]
-    pub fn new(profile: EngineProfile) -> Self {
-        Self { profile }
+    pub fn new(look: &str, sheet: Stylesheet) -> Self {
+        Self {
+            look: look.to_owned(),
+            sheet,
+        }
+    }
+}
+
+/// The theme operator of one engine, over the settings the host resolved.
+#[derive(Clone, Debug)]
+pub struct ThemeOperator<S: OperatorSettings> {
+    profile: EngineProfile,
+    settings: S,
+}
+
+impl<S: OperatorSettings> ThemeOperator<S> {
+    /// The operator for the engine with `profile`; the 3d settings (`module.themes.3d.<scene token word>`, one resolved value each, empty
+    /// is unset) are read through `settings`.
+    #[must_use]
+    pub fn new(profile: EngineProfile, settings: S) -> Self {
+        Self { profile, settings }
     }
 
-    /// Operates: reads the sheet of the theme `look` and merges the `layers` over its scene tokens.
-    ///
-    /// # Errors
-    /// `token-unknown` for a `--fs-` property that is no token, `token-duplicate` for a UI token given twice, `token-value-bad` for a UI value of the
-    /// theme not of its kind (the theme is refused whole), `look-unsupported` (with `look` and `token`) when a token the
-    /// engine profile requires is missing. A bad scene value (of the theme or of a layer) is no error: it is skipped and listed in `skipped`.
-    pub fn operate(
-        &self,
-        look: &str,
-        sheet: &Stylesheet,
-        layers: &Layers,
-    ) -> Result<ThemeOutput, SceneRefusal> {
+    fn operate(&self, input: &ThemeInput) -> Result<ThemeOutput, SceneRefusal> {
+        let (look, sheet) = (input.look.as_str(), &input.sheet);
         let mut read = Read::default();
         for rule in sheet.rules() {
             match rule {
@@ -58,20 +70,48 @@ impl ThemeOperator {
         }
         let tokens = TokenSet::from_pairs(read.ui.iter().map(|(w, v)| (w.as_str(), v.as_str())))?;
         self.profile.check_theme(look, &tokens)?;
-        let (scene, skipped) =
-            if matches!(self.profile.resolve(Capability::ThreeDScene), Shown::As(_)) {
-                merge_scene(&read.scene, layers)?
-            } else {
-                // an engine without `3d-scene` never looks at a scene value: a bad one cannot refuse its UI look
-                (SceneTokenSet::default(), Vec::new())
-            };
+        let merged = if matches!(self.profile.resolve(Capability::ThreeDScene), Shown::As(_)) {
+            merge_scene(&read.scene, &self.settings)?
+        } else {
+            // an engine without `3d-scene` never looks at a scene value: a bad one cannot refuse its UI look
+            Merged {
+                scene: SceneTokenSet::default(),
+                skipped: Vec::new(),
+                record: Record::default(),
+            }
+        };
         Ok(ThemeOutput {
             tokens,
-            scene,
+            scene: merged.scene,
             rules: read.rules,
             left_out: read.left_out,
-            skipped,
+            skipped: merged.skipped,
+            settings: merged.record,
         })
+    }
+}
+
+impl<S: OperatorSettings> Operator for ThemeOperator<S> {
+    type Input = ThemeInput;
+    type Yes = ThemeOutput;
+
+    fn name(&self) -> &'static str {
+        "theme"
+    }
+
+    fn version(&self) -> u32 {
+        1
+    }
+
+    /// Reads the sheet of the look and merges the 3d settings over its scene tokens. A refusal is `no` with the message key of its code:
+    /// `token-unknown` for a `--fs-` property that is no token, `token-duplicate` for a UI token given twice, `token-value-bad` for a UI
+    /// value not of its kind (the theme is refused whole), `look-unsupported` when a token the engine profile requires is missing. A bad
+    /// scene value (of the theme or of a setting) is no refusal: it is skipped and listed in `skipped`.
+    fn decide(&self, input: &ThemeInput) -> Outcome<ThemeOutput> {
+        match self.operate(input) {
+            Ok(output) => Outcome::Yes(output),
+            Err(refusal) => Outcome::no(self.name(), &message_key(refusal.code())),
+        }
     }
 }
 

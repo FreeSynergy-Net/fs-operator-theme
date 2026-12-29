@@ -5,10 +5,10 @@
 
 mod common;
 
-use common::{declaration, operator, root, sheet, style};
+use common::{Settings, decide, declaration, key, no_code, operator, root, sheet, style, yes};
 use fs_core_engine_contract::{SceneCode, Token, TokenKind};
 use fs_object_stylesheet::{AtBody, AtKind, AtRule, Declaration, Limits, Rule};
-use fs_operator_theme::{Layers, LeftOutWhy};
+use fs_operator_theme::LeftOutWhy;
 
 #[test]
 fn a_theme_gives_its_tokens_its_part_rules_and_what_it_leaves_out() {
@@ -37,9 +37,7 @@ fn a_theme_gives_its_tokens_its_part_rules_and_what_it_leaves_out() {
             .expect("an at-rule"),
         ),
     ]);
-    let out = operator(false)
-        .operate("night", &sheet, &Layers::default())
-        .expect("a theme");
+    let out = yes(decide(&operator(false, Settings::none()), sheet));
     assert_eq!(out.tokens.missing().len(), 0);
     assert_eq!(out.rules.len(), 1);
     assert_eq!(out.rules[0].class, "fs-grid-row");
@@ -84,21 +82,15 @@ fn a_missing_required_token_refuses_the_look_and_an_unknown_token_refuses_the_th
             )
         })
         .collect();
-    let refused = operator(false)
-        .operate(
-            "night",
-            &sheet(vec![style(":root", declarations.clone())]),
-            &Layers::default(),
-        )
-        .expect_err("page is required");
-    assert_eq!(refused.code(), SceneCode::LookUnsupported);
+    let refused = decide(
+        &operator(false, Settings::none()),
+        sheet(vec![style(":root", declarations.clone())]),
+    );
+    assert_eq!(no_code(&refused), key(SceneCode::LookUnsupported));
     declarations.push(declaration("--fs-sparkle", "#000000", false));
-    let refused = operator(false)
-        .operate(
-            "night",
-            &sheet(vec![style(":root", declarations)]),
-            &Layers::default(),
-        )
-        .expect_err("an unknown token");
-    assert_eq!(refused.code(), SceneCode::TokenUnknown);
+    let refused = decide(
+        &operator(false, Settings::none()),
+        sheet(vec![style(":root", declarations)]),
+    );
+    assert_eq!(no_code(&refused), key(SceneCode::TokenUnknown));
 }

@@ -5,6 +5,7 @@
 //! Written with AI help (Claude Sonnet 5.5).
 
 use fs_core_engine_contract::{SceneCode, SceneTokenSet, TokenSet};
+use fs_core_operator::Record;
 
 /// One rule of the defined subset: a part class and its declarations in the order written.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -55,7 +56,7 @@ pub struct Skipped {
 pub struct ThemeOutput {
     /// The tokens.
     pub tokens: TokenSet,
-    /// The scene tokens after the layers (theme, person, device); empty for an engine without `3d-scene`.
+    /// The scene tokens after the merge (theme, then the resolved settings); empty for an engine without `3d-scene`.
     pub scene: SceneTokenSet,
     /// The part rules of the subset.
     pub rules: Vec<PartRule>,
@@ -63,4 +64,6 @@ pub struct ThemeOutput {
     pub left_out: Vec<LeftOut>,
     /// The values of the 3d settings that were not taken (one partial notice names the keys).
     pub skipped: Vec<Skipped>,
+    /// The values of the 3d settings the operator read (the key and the value only), kept for a replay.
+    pub settings: Record,
 }
